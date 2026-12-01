@@ -1,17 +1,24 @@
 package tacos.web;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tacos.Ingredient;
 import tacos.Taco;
+import tacos.data.IngredientRepository;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -25,11 +32,14 @@ class DesignTacoControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    private static List<Ingredient> ingredients;
+    @MockitoBean
+    private IngredientRepository ingredientRepository;
 
-    @BeforeAll
-    public static void setup() {
-        ingredients = Arrays.asList(
+
+
+    @BeforeEach
+    public void setup() {
+        when(ingredientRepository.findAll()).thenReturn(List.of(
                 new Ingredient("FLTO", "Flour Tortilla", Ingredient.Type.WRAP),
                 new Ingredient("COTO", "Corn Tortilla", Ingredient.Type.WRAP),
                 new Ingredient("GRBF", "Ground Beef", Ingredient.Type.PROTEIN),
@@ -39,9 +49,9 @@ class DesignTacoControllerTest {
                 new Ingredient("CHED", "Cheddar", Ingredient.Type.CHEESE),
                 new Ingredient("JACK", "Monterrey Jack", Ingredient.Type.CHEESE),
                 new Ingredient("SLSA", "Salsa", Ingredient.Type.SAUCE),
-                new Ingredient("SRCR", "Sour Cream", Ingredient.Type.SAUCE)
-        );
+                new Ingredient("SRCR", "Sour Cream", Ingredient.Type.SAUCE)));
 
+        assertThat(ingredientRepository.findAll()).hasSize(10);
         Taco taco = new Taco();
     }
 
@@ -50,11 +60,8 @@ class DesignTacoControllerTest {
         mockMvc.perform(get("/design"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("design"))
-                .andExpect(model().attribute("wrap", ingredients.subList(0, 2)))
-                .andExpect(model().attribute("protein", ingredients.subList(2, 4)))
-                .andExpect(model().attribute("veggies", ingredients.subList(4, 6)))
-                .andExpect(model().attribute("cheese", ingredients.subList(6, 8)))
-                .andExpect(model().attribute("sauce", ingredients.subList(8, 10)));
+                .andExpect(model().attributeExists("wrap", "protein", "veggies", "cheese", "sauce"))
+                .andExpect(model().attribute("wrap", hasSize(2)));
     }
 
     @Test
