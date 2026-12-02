@@ -35,8 +35,6 @@ class DesignTacoControllerTest {
     @MockitoBean
     private IngredientRepository ingredientRepository;
 
-
-
     @BeforeEach
     public void setup() {
         when(ingredientRepository.findAll()).thenReturn(List.of(
